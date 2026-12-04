@@ -1,4 +1,5 @@
-
+oneclickollama.ipynb
+kaggle_notebook_ollama_final.txt
 .venv/
 __pycache__/
 *.pyc
@@ -15,6 +16,3 @@ __pycache__/
 .DS_Store
 venv/
 
-remoteOllama.py
-oneclickollama.ipynb
-kaggle_notebook_ollama_final.txt

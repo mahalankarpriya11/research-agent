@@ -1,5 +1,5 @@
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class ResearchRequest(BaseModel):
@@ -21,6 +21,19 @@ class ResearchRequest(BaseModel):
         "standard",
         "comprehensive"
     ] = "standard"
+
+    @field_validator("topic", "industry", "geography", mode="before")
+    @classmethod
+    def validate_text(cls, value: str) -> str:
+        if not isinstance(value, str):
+            return value
+
+        cleaned = value.strip()
+
+        if not cleaned:
+            raise ValueError("Value cannot be blank")
+
+        return cleaned
 
 
 class ResearchResponse(BaseModel):

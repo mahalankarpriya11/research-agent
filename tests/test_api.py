@@ -32,6 +32,61 @@ def test_generate_research_invalid_depth():
     assert response.status_code == 422
 
 
+def test_generate_research_rejects_blank_topic():
+    payload = {
+        "topic": "     ",
+        "industry": "Automotive",
+        "geography": "India",
+    }
+
+    response = client.post("/research/generate", json=payload)
+
+    assert response.status_code == 422
+
+
+def test_generate_research_rejects_blank_industry():
+    payload = {
+        "topic": "EV battery market trends",
+        "industry": "   ",
+        "geography": "India",
+    }
+
+    response = client.post("/research/generate", json=payload)
+
+    assert response.status_code == 422
+
+
+def test_generate_research_rejects_blank_geography():
+    payload = {
+        "topic": "EV battery market trends",
+        "industry": "Automotive",
+        "geography": "   ",
+    }
+
+    response = client.post("/research/generate", json=payload)
+
+    assert response.status_code == 422
+
+
+@patch("app.main.get_llm")
+def test_generate_research_strips_surrounding_whitespace(mock_get_llm):
+    mock_llm_instance = MagicMock()
+    mock_llm_instance.generate.return_value = "Mocked market report."
+    mock_get_llm.return_value = mock_llm_instance
+
+    payload = {
+        "topic": "  EV battery market trends  ",
+        "industry": "  Automotive  ",
+        "geography": "  India  ",
+    }
+
+    response = client.post("/research/generate", json=payload)
+
+    assert response.status_code == 200
+    assert response.json()["research_topic"] == "EV battery market trends"
+    mock_llm_instance.generate.assert_called_once()
+
+
 @patch("app.main.get_llm")
 def test_generate_research_valid_mocked_llm(mock_get_llm):
     # Setup mock LLM instance
